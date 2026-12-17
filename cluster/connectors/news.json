@@ -1,0 +1,13 @@
+{
+  "connector.class": "com.datastax.oss.kafka.sink.CassandraSinkConnector",
+  "tasks.max": "1",
+  "topics": "events_raw",
+  "contactPoints": "CASSANDRA_HOSTS",
+  "port": "9042",
+  "loadBalancing.localDc": "CASSANDRA_DC",
+  "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+  "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+  "value.converter.schemas.enable": "false",
+  "topic.events_raw.ks_raw.events_raw.mapping": "key_str=key, event_time=value.event_time, feed=value.feed, payload=value.payload",
+  "topic.events_raw.ks_raw.events_raw.consistencyLevel": "LOCAL_ONE"
+}

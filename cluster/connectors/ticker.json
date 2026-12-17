@@ -1,0 +1,13 @@
+{
+  "connector.class": "com.datastax.oss.kafka.sink.CassandraSinkConnector",
+  "tasks.max": "3",
+  "topics": "binance_ticker",
+  "contactPoints": "CASSANDRA_HOSTS",
+  "port": "9042",
+  "loadBalancing.localDc": "CASSANDRA_DC",
+  "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+  "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+  "value.converter.schemas.enable": "false",
+  "topic.binance_ticker.ks_raw.ticker.mapping": "symbol=value.symbol, eventtime=value.eventTime, price=value.price, volume=value.volume, highprice=value.highPrice, lowprice=value.lowPrice, pricechangepercent=value.priceChangePercent",
+  "topic.binance_ticker.ks_raw.ticker.consistencyLevel": "LOCAL_ONE"
+}

@@ -1,0 +1,26 @@
+services:
+  news:
+    build: ./news
+    restart: unless-stopped
+    environment:
+      KAFKA_SERVERS: "${KAFKA_SERVERS}"
+      INTERVAL_SECONDS: "30"
+    volumes:
+      - news-state:/state
+
+  ticker:
+    build: ./ticker
+    restart: unless-stopped
+    environment:
+      KAFKA_SERVERS: "${KAFKA_SERVERS}"
+
+  # Only for load tests: docker compose --profile load up
+  load-generator:
+    build: ./load_generator
+    profiles: ["load"]
+    environment:
+      KAFKA_SERVERS: "${KAFKA_SERVERS}"
+      MESSAGES_PER_SECOND: "500"
+
+volumes:
+  news-state:

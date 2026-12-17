@@ -1,0 +1,94 @@
+services:
+  kafka:
+    image: apache/kafka:3.9.1
+    container_name: kafka
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      KAFKA_PROCESS_ROLES: "broker"
+      KAFKA_NODE_ID: "${NODE_ID}"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "${CONTROLLER_VOTERS}"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT"
+      KAFKA_LISTENERS: "PLAINTEXT://${SELF_IP}:9092,INTERNAL://${SELF_IP}:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://${SELF_IP}:9092,INTERNAL://${SELF_IP}:9093"
+      KAFKA_INTER_BROKER_LISTENER_NAME: "INTERNAL"
+      KAFKA_LOG_DIRS: "/var/lib/kafka/data"
+      CLUSTER_ID: "${CLUSTER_ID}"
+    volumes:
+      - /data/kafka:/var/lib/kafka
+
+  cassandra:
+    image: cassandra:4.1
+    container_name: cassandra
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      - CASSANDRA_CLUSTER_NAME=crypto
+      - CASSANDRA_DC=${CASSANDRA_DC}
+      - CASSANDRA_SEEDS=${CASSANDRA_HOSTS}
+      - CASSANDRA_BROADCAST_ADDRESS=${SELF_IP}
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+    volumes:
+      - /data/cassandra:/var/lib/cassandra
+
+  spark-worker:
+    image: crypto-spark:3.5.3
+    build: ./spark
+    container_name: spark-worker
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      SPARK_NO_DAEMONIZE: "true"
+      SPARK_WORKER_WEBUI_PORT: "8086"
+    volumes:
+      - /data/spark-events:/data/spark-events
+    command:
+      - /opt/spark/sbin/start-worker.sh
+      - spark://${MAIN_IP}:7077
+      - --host
+      - ${SELF_IP}
+      - --port
+      - "7078"
+
+  connect-plugin:
+    image: alpine:3.20
+    container_name: connect-plugin
+    restart: "no"
+    volumes:
+      - /opt/stack/connect-plugins:/plugins
+    command: >
+      sh -lc "
+        apk add --no-cache curl unzip &&
+        mkdir -p /plugins/datastax-kafka-connect-cassandra-sink &&
+        cd /plugins/datastax-kafka-connect-cassandra-sink &&
+        rm -rf ./* &&
+        curl -fL https://github.com/datastax/kafka-sink/releases/download/1.7.3/kafka-connect-cassandra-sink-1.7.3.zip -o /tmp/cassandra-sink.zip &&
+        unzip -o /tmp/cassandra-sink.zip -d .
+      "
+
+  connect:
+    image: confluentinc/cp-kafka-connect:7.7.1
+    container_name: connect
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      CONNECT_BOOTSTRAP_SERVERS: "${KAFKA_SERVERS}"
+      CONNECT_REST_PORT: "8083"
+      CONNECT_REST_ADVERTISED_HOST_NAME: "${SELF_IP}"
+      CONNECT_GROUP_ID: "connect-cassandra"
+      CONNECT_CONFIG_STORAGE_TOPIC: "_connect-configs"
+      CONNECT_OFFSET_STORAGE_TOPIC: "_connect-offsets"
+      CONNECT_STATUS_STORAGE_TOPIC: "_connect-status"
+      CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: "3"
+      CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR: "3"
+      CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: "3"
+      CONNECT_KEY_CONVERTER: "org.apache.kafka.connect.storage.StringConverter"
+      CONNECT_VALUE_CONVERTER: "org.apache.kafka.connect.json.JsonConverter"
+      CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE: "false"
+      CONNECT_PLUGIN_PATH: "/usr/share/java,/usr/share/confluent-hub-components"
+    volumes:
+      - /opt/stack/connect-plugins:/usr/share/confluent-hub-components
+    depends_on:
+      connect-plugin:
+        condition: service_completed_successfully

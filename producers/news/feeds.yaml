@@ -1,0 +1,22 @@
+feeds:
+  - { name: coindesk, url: "https://www.coindesk.com/arc/outboundfeeds/rss/" }
+  - { name: cointelegraph, url: "https://cointelegraph.com/rss" }
+  - { name: decrypt, url: "https://decrypt.co/feed" }
+  - { name: bitcoinmagazine, url: "https://bitcoinmagazine.com/.rss/full/" }
+  - { name: coinbase-blog, url: "https://blog.coinbase.com/feed" }
+  - { name: kraken-blog, url: "https://blog.kraken.com/feed" }
+  - { name: messari, url: "https://messari.io/rss" }
+  - { name: theblock, url: "https://www.theblock.co/rss.xml" }
+  - { name: cryptonews, url: "https://www.cryptonewsz.com/feed/" }
+  - { name: beincrypto, url: "https://beincrypto.com/feed/" }
+  - { name: ambcrypto, url: "https://ambcrypto.com/feed/" }
+  - { name: newsbtc, url: "https://www.newsbtc.com/feed/" }
+  - { name: cryptopotato, url: "https://cryptopotato.com/feed/" }
+  - { name: dailyhodl, url: "https://dailyhodl.com/feed/" }
+  - { name: bitcoinist, url: "https://bitcoinist.com/feed/" }
+  - { name: cryptoslate, url: "https://cryptoslate.com/feed/" }
+  - { name: coingape, url: "https://coingape.com/feed/" }
+  - { name: u.today, url: "https://u.today/rss" }
+  - { name: trustnodes, url: "https://www.trustnodes.com/feed" }
+  - { name: coinpedia, url: "https://coinpedia.org/feed/" }
+  - { name: cryptobriefing, url: "https://cryptobriefing.com/feed/" }
