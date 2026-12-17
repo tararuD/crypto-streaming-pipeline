@@ -1,0 +1,23 @@
+includeObjectNames:
+  - "org.apache.cassandra.metrics:type=ClientRequest,scope=Read,name=Latency"
+  - "org.apache.cassandra.metrics:type=ClientRequest,scope=Write,name=Latency"
+  - "org.apache.cassandra.metrics:type=Storage,name=Load"
+
+rules:
+  - pattern: 'org.apache.cassandra.metrics<type=ClientRequest, scope=(\w+), name=Latency><>Count'
+    name: cassandra_requests_total
+    type: COUNTER
+    labels:
+      request: "$1"
+
+  # Cassandra gives microseconds
+  - pattern: 'org.apache.cassandra.metrics<type=ClientRequest, scope=(\w+), name=Latency><>99thPercentile'
+    name: cassandra_request_p99_seconds
+    type: GAUGE
+    valueFactor: 0.000001
+    labels:
+      request: "$1"
+
+  - pattern: 'org.apache.cassandra.metrics<type=Storage, name=Load><>Count'
+    name: cassandra_data_bytes
+    type: GAUGE

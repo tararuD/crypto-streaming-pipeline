@@ -61,7 +61,8 @@ services:
         condition: service_completed_successfully
 
   cassandra:
-    image: cassandra:4.1
+    image: crypto-cassandra:4.1
+    build: ./cassandra
     container_name: cassandra
     network_mode: host
     restart: unless-stopped
@@ -153,3 +154,13 @@ services:
       CASSANDRA_USERNAME: "cassandra"
       CASSANDRA_PASSWORD: "${CASSANDRA_PASSWORD}"
       CASSANDRA_KEYSPACE: "ks_raw"
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: node-exporter
+    network_mode: host
+    pid: host
+    restart: unless-stopped
+    command: ["--path.rootfs=/host"]
+    volumes:
+      - /:/host:ro,rslave

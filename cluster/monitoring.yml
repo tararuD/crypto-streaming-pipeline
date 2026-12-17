@@ -1,0 +1,56 @@
+x-hosts: &hosts
+  extra_hosts:
+    - "vm1:${MAIN_IP}"
+    - "vm2:${VM2_IP}"
+    - "vm3:${VM3_IP}"
+    - "vm4:${SELF_IP}"
+
+services:
+  prometheus:
+    <<: *hosts
+    image: prom/prometheus:v3.1.0
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus:/prometheus
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASSWORD}"
+    volumes:
+      - ./monitoring/datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml:ro
+      - ./monitoring/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - ./monitoring/cluster.json:/etc/grafana/dashboards/cluster.json:ro
+      - grafana:/var/lib/grafana
+
+  kafka-exporter:
+    <<: *hosts
+    image: danielqsj/kafka-exporter:v1.9.0
+    container_name: kafka-exporter
+    restart: unless-stopped
+    command:
+      - --kafka.server=vm1:9092
+      - --kafka.server=vm2:9092
+      - --kafka.server=vm3:9092
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: node-exporter
+    network_mode: host
+    pid: host
+    restart: unless-stopped
+    command: ["--path.rootfs=/host"]
+    volumes:
+      - /:/host:ro,rslave
+
+volumes:
+  prometheus:
+  grafana:

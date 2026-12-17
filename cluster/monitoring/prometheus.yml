@@ -1,0 +1,34 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: vms
+    static_configs:
+      - targets: ["vm1:9100", "vm2:9100", "vm3:9100", "vm4:9100"]
+    # Show "vm1" instead of "vm1:9100" in the graphs
+    relabel_configs: &short_names
+      - source_labels: [__address__]
+        regex: "(.+):.+"
+        target_label: instance
+
+  # Topics, replicas, and how late Kafka Connect is
+  - job_name: kafka
+    static_configs:
+      - targets: ["kafka-exporter:9308"]
+
+  - job_name: cassandra
+    static_configs:
+      - targets: ["vm1:7070", "vm2:7070", "vm3:7070"]
+    relabel_configs: *short_names
+
+  - job_name: spark-master
+    metrics_path: /metrics/master/prometheus/
+    static_configs:
+      - targets: ["vm1:8085"]
+    relabel_configs: *short_names
+
+  - job_name: spark-workers
+    metrics_path: /metrics/prometheus/
+    static_configs:
+      - targets: ["vm1:8086", "vm2:8086", "vm3:8086"]
+    relabel_configs: *short_names

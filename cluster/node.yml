@@ -19,7 +19,8 @@ services:
       - /data/kafka:/var/lib/kafka
 
   cassandra:
-    image: cassandra:4.1
+    image: crypto-cassandra:4.1
+    build: ./cassandra
     container_name: cassandra
     network_mode: host
     restart: unless-stopped
@@ -92,3 +93,13 @@ services:
     depends_on:
       connect-plugin:
         condition: service_completed_successfully
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: node-exporter
+    network_mode: host
+    pid: host
+    restart: unless-stopped
+    command: ["--path.rootfs=/host"]
+    volumes:
+      - /:/host:ro,rslave
