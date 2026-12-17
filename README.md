@@ -4,7 +4,7 @@ Crypto prices and news, collected non-stop, stored on a three node cluster and t
 
 Every 5 seconds the prices of 20 pairs come in from Binance. Every 30 seconds we check 21 crypto news feeds. Kafka receives everything, Cassandra keeps it, Spark does the maths and Tableau shows the result.
 
-School project made by a team of four during my MSc at Epitech (2025). It ran on three Google Cloud VMs.
+School project made by a team of four during my MSc at Epitech (2025). The cluster ran on three Google Cloud VMs.
 
 ## How it works
 
@@ -19,7 +19,16 @@ flowchart LR
     C --> T[Tableau]
 ```
 
-Kafka, Cassandra, Kafka Connect and a Spark worker run on each VM. The main VM also has the Kafka controller, the Spark master and the web interfaces.
+Who does what on each machine:
+
+| VM | Kafka | Connect | Cassandra | Spark | Monitoring |
+|----|--------|------------|--------------|------------|--------------|
+| **VM1** | ✔ Broker + Controller | ✔ Worker | ✔ Node | ✔ Master + Worker + History | — |
+| **VM2** | ✔ Broker | ✔ Worker | ✔ Node | ✔ Worker | — |
+| **VM3** | ✔ Broker | ✔ Worker | ✔ Node | ✔ Worker | — |
+| **VM4** | — | — | — | — | ✔ Prometheus + Grafana |
+
+VM1 is the main one, and also has the web interfaces. The monitoring files of VM4 are not in this repository.
 
 - **Kafka** takes the data as it arrives, so nothing is lost if the database is slow.
 - **Kafka Connect** copies the topics to Cassandra with a config file, no code to maintain.
@@ -75,8 +84,8 @@ docker run --rm apache/kafka:3.9.1 /opt/kafka/bin/kafka-storage.sh random-uuid
 **2. Start the cluster**
 
 ```bash
-docker compose -f main.yml up -d --build    # on the main VM
-docker compose -f node.yml up -d --build    # on the two others
+docker compose -f main.yml up -d --build    # on VM1
+docker compose -f node.yml up -d --build    # on VM2 and VM3
 ```
 
 Cassandra nodes have to join one at a time. Wait until `docker exec cassandra nodetool status` shows a node as `UN` before starting the next VM.
